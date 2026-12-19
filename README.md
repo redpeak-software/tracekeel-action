@@ -1,0 +1,100 @@
+# TraceKeel: a flight recorder for AI coding agents
+
+> Drop in a coding-agent session log and see in seconds what the agent **read, ran, leaked, looped on, and cost**.
+> Works across Claude Code, Codex, OpenCode, and Antigravity. **Nothing is uploaded.**
+
+```text
+$ python3 -m tracekeel.cli demo -o demo-report.html
+claude_runaway_loop.jsonl    MEDIUM    $2.9134  This agent retried the same failing test 11 times ($2.21 wasted) and edited 1 file.
+codex_secret_touch.jsonl     CRITICAL  $0.0873  This agent touched .env file 1 time, touched SSH keys 1 time, sent 1 secret-shaped
+                                                string into an outbound command, ran 1 destructive command, and edited 3 files.
+clean_pr_session.jsonl       LOW       $0.1849  Clean run: 11 tool calls, 3 files edited, 0 secret touches, 0 loops.
+```
+
+![TraceKeel replay of a runaway pytest loop](docs/shot-claude.png)
+![TraceKeel replay of a secret-touch session](docs/shot-codex.png)
+
+## Quick start (3 seconds, zero dependencies)
+
+```bash
+cd moonshot-tracekeel
+python3 -m tracekeel.cli demo -o demo-report.html               # open it in any browser
+python3 -m tracekeel.cli discover                                # find your own local transcripts
+python3 -m tracekeel.cli replay ~/.claude/projects/<p>/<s>.jsonl -o report.html
+python3 -m tracekeel.cli inspect <log.jsonl> --json              # sanitized machine-readable report
+python3 -m tracekeel.cli inspect <log.jsonl> --fail-on critical  # CI gate, exit 3 when tripped
+```
+
+Requires Python 3.10+. Stdlib only. `pip install .` adds a `tracekeel` command.
+
+## What you get
+
+| Layer | What it does |
+|---|---|
+| **Parsers** (`tracekeel/parsers.py`) | Claude Code JSONL (de-duplicates usage that is repeated on every content-block line), Codex rollout JSONL (wrapped and legacy flat formats, `bash -lc` unwrapping, `apply_patch`, `token_count` attribution with cached-input subtraction), and a forgiving generic adapter for Antigravity, OpenCode `state` parts, Gemini `parts`, and home-grown harnesses. JSON arrays and wrapped `{"messages": [...]}` files work too. |
+| **Secret & sensitive-path detector** | Touches of `.env` (but not `.env.example`), `~/.ssh`, `.aws/credentials`, `.npmrc`/`.netrc`, kube/docker configs, key files, and shell history. Value rules: AWS, Stripe, OpenAI, Anthropic, GitHub, Slack, Google, JWT, private-key blocks, URL passwords, canary tokens, and secret-looking assignments (with placeholder suppression). **Taint tracking**: a secret read into context at event *k* and later sent into `curl`/`git push`/etc. is flagged `CRITICAL` with `taint_from: k`. |
+| **Redaction contract** | Every string in the report goes through the redactor first: `[REDACTED:<rule>]`. Home directories become `~`. Findings carry only an 8-hex FNV-1a fingerprint so repeated use of one secret can be matched without storing it. |
+| **Token-burn loop detector** | Finds 3+ similar failing calls (same tool, token-Jaccard ≥ 0.8) with at most 4 other tool calls between them and no success in between. That catches both pure retries and the classic *test → edit → test* spiral. It reports wasted turns, wasted tokens, and wasted `$`, counting every event after the first failure. |
+| **Cost & tool attribution** | Input, output, and cache-read/write tokens. Per-tool calls, errors, latency, tokens, and `$`. Per-model cost with an explicit "unknown model, default rate assumed" flag. |
+| **Blast radius** | A 0-100 score from files modified, writes outside the workspace, sensitive touches, exposed secrets, exfil-shaped commands, destructive commands (`rm -rf`, force push, `reset --hard`, `DROP TABLE`, `curl \| sh`, `sudo`...), and loops → `LOW` / `MEDIUM` / `HIGH` / `CRITICAL`. |
+| **HTML flight recorder** (`tracekeel/report_html.py`) | One self-contained file on a pure-black background: KPI strip, a headline sentence, a lane-per-category **timeline flamegraph** (block height = cost, red glow = secret, striped band = loop), a cumulative-spend burn curve with loop waste in orange, a scrubber with replay (space, ←/→, 1-5 filters), filters (All / Secret Alerts / Loops / Errors / File Edits), an event inspector with sanitized input and output, tool, findings, and file panels, and **drag-and-drop**: drop any `.jsonl` onto the page and the bundled JS engine (a line-for-line port, parity-tested against Python) analyzes it inside the tab. |
+| **Agent-native** | [`SKILL.md`](SKILL.md) plus a stdlib stdio MCP server (`python3 -m tracekeel.cli mcp`) exposing `session_report`, `session_replay`, and `discover_sessions`. |
+
+## Privacy and security guarantees
+
+- **No network code.** The Python package imports no HTTP or socket libraries; a test enforces this.
+- **The HTML cannot phone home.** It sets `Content-Security-Policy: default-src 'none'; connect-src 'none'; ...`, loads no external scripts, styles, fonts, or images, and renders all log text through `textContent` (a hostile-log test checks this).
+- **Raw secrets never reach a report.** The tests assert that none of the fixture canary values appear in the JSON, the HTML, or MCP output.
+- Rules live in one file, [`tracekeel/data/rules.json`](tracekeel/data/rules.json), which both engines use.
+
+## Cost assumptions
+
+[`tracekeel/data/ratecard.json`](tracekeel/data/ratecard.json) holds public list prices in USD per 1M tokens, recorded at snapshot time and **UNVERIFIED**. Every report prints that status. These are estimates, not a bill. Override with `--rates my-rates.json`, using the same schema.
+
+## Fixtures
+
+`fixtures/*.jsonl` are synthetic and deterministic, generated by `tracekeel/samples.py` (`python3 fixtures/make_fixtures.py`). Every secret is a fake canary such as `CANARY_SECRET_TOKEN_DO_NOT_USE`, and every host uses the reserved `.invalid` TLD.
+
+| Fixture | Format | Story |
+|---|---|---|
+| `claude_runaway_loop.jsonl` | Claude Code | DST bug: 11 identical pytest failures across offset hacks before the real fix (76% of spend wasted) |
+| `codex_secret_touch.jsonl` | Codex rollout | `cat .env`, reads an SSH key, hardcodes the Stripe key, `curl -u <key>` to an external host, `git push -f` |
+| `clean_pr_session.jsonl` | Generic / Antigravity | Pagination feature: one honest test failure, fixed, all green, `.env.example` read without a false alarm |
+
+## Tests
+
+```bash
+python3 -m pytest -q     # parsers, redaction, detectors, waste math, HTML safety, CLI exit codes, MCP, Python/JS parity
+```
+
+Exit codes: `0` ok · `1` input error · `2` usage error · `3` `--fail-on` gate tripped.
+
+## GitHub Action
+
+[`action.yml`](action.yml) + [`tracekeel/ci_gate.py`](tracekeel/ci_gate.py) is a composite GitHub Action using stdlib Python only, with zero outbound calls. It audits committed or attached coding-agent transcripts and fails (exit `3`) on a `CRITICAL` secret exposure, loop waste above `max-loop-waste-pct`, or cost above `max-session-usd` / `max-total-usd`. It writes a redacted Markdown summary (file + job summary + `verdict`/`breaches` outputs + error annotations). PR comments are opt-in (`post-comment: true`).
+
+```yaml
+# .github/workflows/agent-session-audit.yml
+on: pull_request
+permissions: { contents: read }
+jobs:
+  tracekeel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: redpeak-software/tracekeel-action@v1
+        with:
+          paths: .tracekeel/**/*.jsonl
+          max-loop-waste-pct: 50
+          max-session-usd: 10
+```
+
+Run the gate locally: `python3 -m tracekeel.ci_gate fixtures --max-loop-waste-pct 50` (exit `3`, summary in `tracekeel-summary.md`).
+
+## License & Independence
+
+MIT licensed (see [`LICENSE`](LICENSE)). Zero telemetry, zero network calls.
+
+TraceKeel is independent software developed by Red Peak Software LLC and is not affiliated with or endorsed by Anthropic, OpenAI, Cursor, Google, or GitHub.
+
+The stored Codex transcript uses named placeholders for four synthetic credential probes. The demo generates the full set in memory. Tests expand the placeholders in a temporary file and verify byte-for-byte agreement with the demo before comparing Python and browser reports.

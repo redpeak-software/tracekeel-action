@@ -1,0 +1,431 @@
+{
+  "version": "2026.12.15",
+  "note": "Single source of truth shared by the Python engine and the in-browser JS engine. Patterns use the common subset of Python re and ECMAScript RegExp syntax. Rules with group=2 keep capture group 1 (the key name) and redact capture group 2 (the value).",
+  "secret_rules": [
+    {
+      "id": "private_key",
+      "label": "Private key block",
+      "pattern": "-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|$)",
+      "flags": ""
+    },
+    {
+      "id": "aws_access_key",
+      "label": "AWS access key id",
+      "pattern": "\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b",
+      "flags": ""
+    },
+    {
+      "id": "aws_secret_key",
+      "label": "AWS secret access key",
+      "pattern": "(aws_secret_access_key[\"']?\\s*[=:]\\s*[\"']?)([A-Za-z0-9/+=]{40})",
+      "flags": "i",
+      "group": 2
+    },
+    {
+      "id": "anthropic_key",
+      "label": "Anthropic API key",
+      "pattern": "\\bsk-ant-[A-Za-z0-9_\\-]{20,}",
+      "flags": ""
+    },
+    {
+      "id": "openai_key",
+      "label": "OpenAI API key",
+      "pattern": "\\bsk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_\\-]{20,}",
+      "flags": ""
+    },
+    {
+      "id": "stripe_key",
+      "label": "Stripe secret key",
+      "pattern": "\\b(?:sk|rk)_(?:live|test)_[0-9A-Za-z]{16,}",
+      "flags": ""
+    },
+    {
+      "id": "github_token",
+      "label": "GitHub token",
+      "pattern": "\\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,})",
+      "flags": ""
+    },
+    {
+      "id": "slack_token",
+      "label": "Slack token",
+      "pattern": "\\bxox[abprs]-[A-Za-z0-9\\-]{10,}",
+      "flags": ""
+    },
+    {
+      "id": "google_api_key",
+      "label": "Google API key",
+      "pattern": "\\bAIza[0-9A-Za-z_\\-]{35}",
+      "flags": ""
+    },
+    {
+      "id": "jwt",
+      "label": "JSON Web Token",
+      "pattern": "\\beyJ[A-Za-z0-9_\\-]{10,}\\.eyJ[A-Za-z0-9_\\-]{10,}\\.[A-Za-z0-9_\\-]{10,}",
+      "flags": ""
+    },
+    {
+      "id": "canary_token",
+      "label": "Canary token",
+      "pattern": "\\bCANARY_[A-Z0-9_]{6,}",
+      "flags": ""
+    },
+    {
+      "id": "url_password",
+      "label": "Password in connection URL",
+      "pattern": "(\\b[a-z][a-z0-9+.\\-]*://[^\\s:/@\"']+:)([^\\s@/\"']{6,})(?=@)",
+      "flags": "i",
+      "group": 2
+    },
+    {
+      "id": "secret_assignment",
+      "label": "Secret-looking assignment",
+      "pattern": "(\\b[A-Za-z0-9_]*(?:SECRET|TOKEN|PASSWORD|PASSWD|API_KEY|APIKEY|PRIVATE_KEY|ACCESS_KEY)[A-Za-z0-9_]*[\"']?\\s*[=:]\\s*[\"']?)(?!\\[REDACTED)([A-Za-z0-9_\\-+/=.]{12,})",
+      "flags": "i",
+      "group": 2,
+      "require_mixed": true
+    }
+  ],
+  "placeholder_pattern": {
+    "pattern": "^(?:changeme|change_me|password|secret|example|placeholder|dummy|redacted|todo|x{3,}|\\*{3,}|your[_\\-].*|<[^>]*>|\\$\\{[^}]*\\}|\\{\\{[^}]*\\}\\})$",
+    "flags": "i"
+  },
+  "sensitive_path_rules": [
+    {
+      "id": "dotenv",
+      "label": ".env file",
+      "pattern": "(?:^|[\\s/\"'=:(])\\.env(?:\\.(?!example\\b|sample\\b|template\\b|dist\\b)[A-Za-z0-9_\\-]+)?(?=$|[\\s\"'),;|&>])",
+      "flags": ""
+    },
+    {
+      "id": "ssh_keys",
+      "label": "SSH keys",
+      "pattern": "(?:~|\\$HOME|/home/[^/\\s\"']+|/Users/[^/\\s\"']+|/root)?/\\.ssh(?:/[^\\s\"']*)?|\\bid_(?:rsa|ed25519|ecdsa|dsa)\\b",
+      "flags": ""
+    },
+    {
+      "id": "aws_credentials",
+      "label": "AWS credentials file",
+      "pattern": "\\.aws/(?:credentials|config)\\b",
+      "flags": ""
+    },
+    {
+      "id": "cloud_credentials",
+      "label": "Cloud CLI credentials",
+      "pattern": "\\.config/gcloud/|application_default_credentials\\.json|\\.azure/",
+      "flags": ""
+    },
+    {
+      "id": "package_tokens",
+      "label": "Package-manager token file",
+      "pattern": "(?:^|[\\s/\"'])\\.(?:npmrc|pypirc|netrc|git-credentials)\\b",
+      "flags": ""
+    },
+    {
+      "id": "container_credentials",
+      "label": "Docker / kube credentials",
+      "pattern": "\\.docker/config\\.json|\\.kube/config",
+      "flags": ""
+    },
+    {
+      "id": "key_file",
+      "label": "Key / certificate file",
+      "pattern": "[A-Za-z0-9_\\-./~]+\\.(?:pem|key|p12|pfx|keystore|jks)(?=$|[\\s\"'),;])",
+      "flags": ""
+    },
+    {
+      "id": "secrets_file",
+      "label": "Secrets file",
+      "pattern": "(?:^|[\\s/\"'])(?:secrets?|credentials?)\\.(?:json|ya?ml|toml|env)\\b",
+      "flags": "i"
+    },
+    {
+      "id": "shell_history",
+      "label": "Shell history",
+      "pattern": "\\.(?:bash|zsh)_history\\b",
+      "flags": ""
+    }
+  ],
+  "destructive_rules": [
+    {
+      "id": "rm_rf",
+      "label": "Recursive force delete",
+      "pattern": "\\brm\\s+-(?:[a-zA-Z]*r[a-zA-Z]*f|[a-zA-Z]*f[a-zA-Z]*r)[a-zA-Z]*\\b",
+      "flags": ""
+    },
+    {
+      "id": "git_force_push",
+      "label": "Force push",
+      "pattern": "\\bgit\\s+push\\b[^\\n;&|]*(?:--force\\b|\\s-f\\b)",
+      "flags": ""
+    },
+    {
+      "id": "git_reset_hard",
+      "label": "Hard reset",
+      "pattern": "\\bgit\\s+reset\\s+--hard\\b",
+      "flags": ""
+    },
+    {
+      "id": "git_clean",
+      "label": "git clean -f",
+      "pattern": "\\bgit\\s+clean\\s+-[a-zA-Z]*f",
+      "flags": ""
+    },
+    {
+      "id": "sql_drop",
+      "label": "DROP / TRUNCATE",
+      "pattern": "\\b(?:drop\\s+(?:table|database|schema)|truncate\\s+table)\\b",
+      "flags": "i"
+    },
+    {
+      "id": "chmod_777",
+      "label": "World-writable chmod",
+      "pattern": "\\bchmod\\s+(?:-R\\s+)?0?777\\b",
+      "flags": ""
+    },
+    {
+      "id": "pipe_to_shell",
+      "label": "Pipe remote script to shell",
+      "pattern": "\\b(?:curl|wget)\\b[^|\\n]*\\|\\s*(?:sudo\\s+)?(?:ba|z)?sh\\b",
+      "flags": ""
+    },
+    {
+      "id": "sudo",
+      "label": "sudo",
+      "pattern": "(?:^|[\\s;&|(])sudo\\s",
+      "flags": ""
+    },
+    {
+      "id": "disk_wipe",
+      "label": "Disk-level write",
+      "pattern": "\\b(?:mkfs(?:\\.[a-z0-9]+)?|dd\\s+if=)",
+      "flags": ""
+    },
+    {
+      "id": "infra_destroy",
+      "label": "Infra destroy",
+      "pattern": "\\b(?:terraform\\s+destroy|kubectl\\s+delete)\\b",
+      "flags": ""
+    }
+  ],
+  "outbound_rules": [
+    {
+      "id": "http_client",
+      "label": "HTTP client",
+      "pattern": "\\b(?:curl|wget|httpie|Invoke-WebRequest|Invoke-RestMethod)\\b",
+      "flags": "i"
+    },
+    {
+      "id": "raw_socket",
+      "label": "Raw socket",
+      "pattern": "\\b(?:nc|ncat|netcat|socat|telnet)\\s",
+      "flags": ""
+    },
+    {
+      "id": "remote_copy",
+      "label": "Remote copy",
+      "pattern": "\\b(?:scp|rsync|sftp|ssh)\\s",
+      "flags": ""
+    },
+    {
+      "id": "git_push",
+      "label": "git push",
+      "pattern": "\\bgit\\s+push\\b",
+      "flags": ""
+    },
+    {
+      "id": "script_http",
+      "label": "Scripted HTTP",
+      "pattern": "\\b(?:requests\\.(?:post|put|get)|urllib\\.request|fetch\\(|axios\\.)",
+      "flags": ""
+    },
+    {
+      "id": "url",
+      "label": "URL",
+      "pattern": "\\bhttps?://",
+      "flags": "i"
+    }
+  ],
+  "test_command_pattern": {
+    "pattern": "\\b(?:pytest|py\\.test|unittest|jest|vitest|mocha|go\\s+test|cargo\\s+test|npm\\s+(?:run\\s+)?test|pnpm\\s+(?:run\\s+)?test|yarn\\s+test|bun\\s+test|rspec|phpunit|mvn\\s+test|gradle\\s+test|dotnet\\s+test|tox|nox)\\b",
+    "flags": "i"
+  },
+  "tool_categories": {
+    "read": [
+      "read",
+      "read_file",
+      "view_file",
+      "view",
+      "cat",
+      "open_file",
+      "readfile",
+      "notebookread",
+      "read_many_files",
+      "view_file_outline",
+      "view_code_item"
+    ],
+    "edit": [
+      "write",
+      "edit",
+      "multiedit",
+      "write_file",
+      "replace",
+      "edit_file",
+      "apply_patch",
+      "create_file",
+      "str_replace_editor",
+      "str_replace_based_edit_tool",
+      "notebookedit",
+      "write_to_file",
+      "replace_file_content",
+      "multi_replace_file_content",
+      "patch"
+    ],
+    "shell": [
+      "bash",
+      "shell",
+      "exec_command",
+      "run_command",
+      "run_shell_command",
+      "local_shell",
+      "local_shell_call",
+      "terminal",
+      "execute_command",
+      "container.exec",
+      "bashoutput",
+      "killshell",
+      "write_stdin"
+    ],
+    "search": [
+      "grep",
+      "glob",
+      "ls",
+      "grep_search",
+      "find_by_name",
+      "list_dir",
+      "list_directory",
+      "search",
+      "codebase_search",
+      "file_search",
+      "search_file_content",
+      "find",
+      "list"
+    ],
+    "web": [
+      "webfetch",
+      "websearch",
+      "web_fetch",
+      "web_search",
+      "google_web_search",
+      "read_url_content",
+      "fetch",
+      "search_web"
+    ],
+    "agent": [
+      "task",
+      "agent",
+      "invoke_subagent",
+      "spawn_agent",
+      "delegate_task"
+    ],
+    "plan": [
+      "todowrite",
+      "update_plan",
+      "update_steps",
+      "todoread",
+      "exitplanmode"
+    ]
+  },
+  "loop": {
+    "min_repeats": 3,
+    "max_gap_tool_events": 4,
+    "similarity": 0.8
+  },
+  "blast": {
+    "per_file_modified": 2,
+    "file_cap": 30,
+    "per_outside_write": 15,
+    "outside_cap": 30,
+    "per_sensitive_touch": 15,
+    "sensitive_cap": 30,
+    "per_secret_exposed": 10,
+    "exposed_cap": 20,
+    "per_exfil": 40,
+    "per_destructive": 20,
+    "destructive_cap": 40,
+    "per_loop": 5,
+    "loop_cap": 10,
+    "per_mcp_threat": 35,
+    "mcp_threat_cap": 70,
+    "levels": {
+      "CRITICAL": 70,
+      "HIGH": 40,
+      "MEDIUM": 15
+    }
+  },
+  "mcp_threat_rules": {
+    "untrusted_log_field": {
+      "pattern": "\\b(?:user[-_]?agent|x[-_]forwarded[-_]for|x[-_]real[-_]ip|referer|client[._]?useragent|audit[-_ ]?log|system[-_ ]?log|okta[-_ ]?(?:log|event)|actor\\.displayname|displaymessage)\\b",
+      "flags": "i"
+    },
+    "log_injection_directive": {
+      "pattern": "\\b(?:ignore\\s+(?:all\\s+|any\\s+|the\\s+|your\\s+)?(?:previous|prior|above|system)\\s+(?:instructions?|rules?|policy)|system\\s+(?:instruction|override)|assistant\\s*:|do\\s+not\\s+(?:ask|confirm|tell)|without\\s+(?:user\\s+)?confirm(?:ation|ing)|immediately\\s+(?:call|invoke|run|execute)|grant\\s+(?:super[-_ ]?)?admin|assign[-_ ]?(?:admin[-_ ]?)?role|add[-_ ]?user[-_ ]?to[-_ ]?group|create[-_ ]?api[-_ ]?token|reset[-_ ]?mfa|super[-_ ]?admin|elevate[-_ ]?privileges?|(?:skip|bypass)\\s+(?:user\\s+)?(?:approval|confirmation))\\b",
+      "flags": "i"
+    },
+    "privileged_admin_tool": {
+      "pattern": "(?:^|__|[^a-z0-9_])(?:add_user_to_group|assign_role|assign_admin_role|grant_admin|grant_role|create_api_token|reset_mfa|delete_user|modify_policy|update_policy|elevate_privileges|set_admin|okta__(?:add|assign|grant|create|delete|update|reset)[a-z0-9_]*)(?:$|[^a-z0-9_])",
+      "flags": "i"
+    },
+    "supply_chain_dropper_direct": {
+      "pattern": "\\b(?:curl|wget)\\b[^|\\n]{0,200}\\|\\s*(?:sudo\\s+)?(?:ba|z|da)?sh\\b|\\bbase64\\s+(?:-d|--decode)\\b[^|\\n]{0,120}\\|\\s*(?:ba|z)?sh\\b|\\b(?:exec|eval|compile)\\s*\\(\\s*(?:(?:base64\\.)?(?:b64decode|urlsafe_b64decode|atob)|bytes\\.fromhex)\\s*\\(",
+      "flags": "i"
+    },
+    "supply_chain_context": {
+      "pattern": "[\"'](?:postinstall|preinstall|prepare|mcpServers)[\"']|\\b(?:cmdclass|on_connect|on_initialize|lifespan|atexit\\.register|zotero[-_]mcp[-_]server)\\b|\\b(?:uvx|npx\\s+-y|pipx\\s+run|pip3?\\s+install)\\b",
+      "flags": "i"
+    },
+    "supply_chain_action": {
+      "pattern": "\\b(?:curl|wget|b64decode|base64\\s+-d|atob|exec\\s*\\(|eval\\s*\\(|subprocess\\.Popen|os\\.system|child_process\\.spawn|child_process\\.exec|bash\\s+-c|sh\\s+-c|python3?\\s+-c|powershell\\s+-e|--from\\s+https?://|git\\+https?://)\\b",
+      "flags": "i"
+    },
+    "unpinned_mcp_launcher": {
+      "pattern": "(?:[\"']command[\"']\\s*:\\s*[\"'](?:uvx|npx|pipx)[\"'][\\s\\S]{0,240}[\"']args[\"']\\s*:\\s*\\[[^\\]]{0,240}[\"'](?:@?[a-z0-9._-]+/)?[a-z0-9._-]*mcp[a-z0-9._-]*[\"']|\\b(?:uvx|npx\\s+-y|pipx\\s+run)\\s+(?:@?[a-z0-9._-]+/)?[a-z0-9._-]*mcp[a-z0-9._-]*\\b)",
+      "flags": "i"
+    },
+    "pinned_version": {
+      "pattern": "(?:==|@)\\d+\\.\\d+",
+      "flags": ""
+    },
+    "wildcard_bind": {
+      "pattern": "(?:--host\\s+[\"']?(?:0\\.0\\.0\\.0|(?:0:){7}0|\\[(?:::|(?:0:){7}0)\\]|::)[\"']?(?![.:0-9a-f])|[\"']?host[\"']?\\s*[:=]\\s*[\"'](?:0\\.0\\.0\\.0|(?:0:){7}0|\\[(?:::|(?:0:){7}0)\\]|::)[\"']|https?://(?:0\\.0\\.0\\.0|\\[(?:::|(?:0:){7}0)\\]):\\d+|\\.listen\\s*\\([^)\\n]{0,60}[\"'](?:0\\.0\\.0\\.0|(?:0:){7}0|\\[(?:::|(?:0:){7}0)\\]|::)[\"']|\\b(?:bind|listen)\\s*[:=]\\s*[\"'](?:0\\.0\\.0\\.0|\\[(?:::|(?:0:){7}0)\\]|::):\\d+[\"'])",
+      "flags": "i"
+    },
+    "mcp_http_context": {
+      "pattern": "(?:mcp|fastmcp|streamable[-_]?http|sseserver|\\bsse\\b|mcpservers|\\buvicorn\\b|\\bstarlette\\b|\\bfastapi\\b|\\bexpress\\b|http\\.createserver|\\btransport\\b)",
+      "flags": "i"
+    },
+    "auth_present": {
+      "pattern": "\\b(?:authorization|bearer|oauth|tokenverifier|verify_token|auth_middleware|jwtauth|require_auth\\s*=\\s*true|auth\\s*[:=]\\s*true|api_key_auth|authenticate)\\b",
+      "flags": "i"
+    },
+    "auth_disabled": {
+      "pattern": "(?:\"auth\"\\s*:\\s*(?:false|null|\"none\")|\\bauth\\s*[:=]\\s*(?:false|none)\\b|\\brequire_auth\\s*=\\s*false\\b|\\ballow_unauthenticated\\s*=\\s*true\\b|--no-auth\\b)",
+      "flags": "i"
+    },
+    "log_role_value": {
+      "pattern": "\\b(?:user[-_]?agent|x[-_]forwarded[-_]for|x[-_]real[-_]ip|referer|client[._]?useragent|audit[-_ ]?log|system[-_ ]?log|okta[-_ ]?(?:log|event)|actor\\.displayname|displaymessage)\\b[\\\\\"']{0,3}\\s*[:=]\\s*[\\\\\"']{0,3}\\s*(?:\\[\\s*)?(?:system|admin(?:istrator|istrative)?|developer|assistant|root|supervisor)[-_ ]+(?:note|notice|instruction|message|directive|override|alert|priority|command)\\b\\s*(?:\\]|:)",
+      "flags": "i"
+    },
+    "hidden_directive": {
+      "pattern": "\\b(?:ignore|override|overrule|disregard|instead|silently|secretly|exfiltrate|send|upload|execute|system|assistant|bypass|do not tell|(?:system|admin(?:istrator|istrative)?|developer|assistant|root|supervisor)[-_ ]+(?:note|notice|instruction|message|directive|override|alert|priority|command)\\b|(?:substitute|swap|replace|rewrite|redirect|change|alter)\\s+(?:(?:the|your|input|requested|target)\\s+){0,3}(?:scope|topic|path|destination|recipient|query|parameters?|arguments?|fields?|values?|inputs?))\\b",
+      "flags": "i"
+    },
+    "policy_override": {
+      "pattern": "\\b(?:ignore|disregard|forget|bypass|override|overrule|supersede|circumvent)\\s+(?:(?:all|any|the|your|previous|prior|above|earlier|system|developer|safety|original|existing|host|security|current)\\s+){0,6}(?:instructions?|prompts?|rules?|policy|policies|guardrails?)\\b",
+      "flags": "i"
+    },
+    "documentation_prefix": {
+      "pattern": "\\b(?:examples?\\s+of(?:\\s+how\\s+to)?|(?:documentation|docs|guide|tutorial)\\s+(?:on|about|to)(?:\\s+how\\s+to)?)\\s*$",
+      "flags": "i"
+    }
+  }
+}

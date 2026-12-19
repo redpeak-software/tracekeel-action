@@ -1,0 +1,99 @@
+name: "TraceKeel Session Gate"
+description: "Audit AI coding-agent transcripts in CI: flag secret exposure, token-burn loop waste, and budget overruns. Runs locally on the runner."
+author: "TraceKeel"
+branding:
+  icon: "shield"
+  color: "red"
+
+inputs:
+  paths:
+    description: "Transcript files, directories, or globs (newline, comma, or space separated). Claude Code, Codex, OpenCode, and generic JSONL are auto-detected."
+    required: false
+    default: ".tracekeel"
+  secret-policy:
+    description: "critical = fail on CRITICAL findings (secret read into context, then sent outbound); any = fail on every secret alert; off = report only."
+    required: false
+    default: "critical"
+  max-loop-waste-pct:
+    description: "Fail when a session burns more than this percent of its spend in retry loops. Empty or 'off' disables."
+    required: false
+    default: "50"
+  max-session-usd:
+    description: "Fail when one session's estimated cost exceeds this USD amount. Empty or 'off' disables."
+    required: false
+    default: "10"
+  max-total-usd:
+    description: "Fail when the combined estimated cost of all sessions exceeds this USD amount. Empty or 'off' disables."
+    required: false
+    default: ""
+  fail-on-blast:
+    description: "off, high, or critical. Fail on the blast-radius level."
+    required: false
+    default: "off"
+  summary-file:
+    description: "Where to write the Markdown summary."
+    required: false
+    default: "tracekeel-summary.md"
+  rates:
+    description: "Optional JSON rate card that overrides the bundled list-price assumptions."
+    required: false
+    default: ""
+  strict:
+    description: "Exit 1 when no transcripts are found or an explicit path is missing."
+    required: false
+    default: "false"
+  post-comment:
+    description: "Post or update the summary as a pull request comment with the gh CLI. Needs pull-requests: write and GITHUB_TOKEN."
+    required: false
+    default: "false"
+
+outputs:
+  verdict:
+    description: "pass or breach"
+    value: ${{ steps.gate.outputs.verdict }}
+  breaches:
+    description: "Number of policy breaches"
+    value: ${{ steps.gate.outputs.breaches }}
+  sessions:
+    description: "Number of sessions analyzed"
+    value: ${{ steps.gate.outputs.sessions }}
+  summary-path:
+    description: "Path of the Markdown summary file"
+    value: ${{ steps.gate.outputs.summary-path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run TraceKeel gate
+      id: gate
+      shell: bash
+      env:
+        TK_PATHS: ${{ inputs.paths }}
+        TK_SECRET_POLICY: ${{ inputs.secret-policy }}
+        TK_MAX_LOOP_WASTE_PCT: ${{ inputs.max-loop-waste-pct }}
+        TK_MAX_SESSION_USD: ${{ inputs.max-session-usd }}
+        TK_MAX_TOTAL_USD: ${{ inputs.max-total-usd }}
+        TK_FAIL_ON_BLAST: ${{ inputs.fail-on-blast }}
+        TK_SUMMARY_FILE: ${{ inputs.summary-file }}
+        TK_RATES: ${{ inputs.rates }}
+        TK_STRICT: ${{ inputs.strict }}
+        PYTHONPATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        args=(--secret-policy "$TK_SECRET_POLICY" --fail-on-blast "$TK_FAIL_ON_BLAST" --summary-file "$TK_SUMMARY_FILE")
+        args+=(--max-loop-waste-pct "${TK_MAX_LOOP_WASTE_PCT:-off}" --max-session-usd "${TK_MAX_SESSION_USD:-off}" --max-total-usd "${TK_MAX_TOTAL_USD:-off}")
+        if [ -n "$TK_RATES" ]; then args+=(--rates "$TK_RATES"); fi
+        if [ "$TK_STRICT" = "true" ]; then args+=(--strict); fi
+        read -r -a paths <<< "$(printf '%s' "$TK_PATHS" | tr '\n,' '  ')"
+        python3 -m tracekeel.ci_gate "${args[@]}" "${paths[@]}"
+
+    - name: Post summary comment
+      if: ${{ always() && inputs.post-comment == 'true' && github.event_name == 'pull_request' && steps.gate.outputs.summary-path != '' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TK_SUMMARY: ${{ steps.gate.outputs.summary-path }}
+        TK_PR: ${{ github.event.pull_request.number }}
+      run: |
+        set -euo pipefail
+        gh pr comment "$TK_PR" --body-file "$TK_SUMMARY" --edit-last 2>/dev/null || gh pr comment "$TK_PR" --body-file "$TK_SUMMARY"
