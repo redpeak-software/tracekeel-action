@@ -164,12 +164,17 @@ Need on-demand MCP and `SKILL.md` security audits over HTTP or from an MCP clien
   - [QueryTroll SQL Cost Gate](https://github.com/marketplace/actions/querytroll-sql-cost-gate) ([source](https://github.com/redpeak-software/querytroll-action)) — Live GitHub Marketplace Action for Snowflake & BigQuery SQL/dbt cost checks
 - **MCP Security Benchmarks:** [redpeak-software/mcp-security-benchmarks](https://github.com/redpeak-software/mcp-security-benchmarks)
 - **Agent Skills CLI:** `npx skills add redpeak-software/skills`
+- **Companion IDE Extension (Open VSX):** [CanaryCell MCP & Skill Security Linter](https://open-vsx.org/extension/redpeak-software/canarycell-mcp-security-linter)
+- **Python CLI & MCP Server (PyPI):** `pip install tracekeel` ([pypi.org/project/tracekeel](https://pypi.org/project/tracekeel/))
+- **Paid Offline Developer & Ops Tools (itch.io):** [redpeaksoftware.itch.io](https://redpeaksoftware.itch.io/) (`$15–$39` instant download)
 - **Publisher:** [Red Peak Software](https://redpeaksoftware.com/)
 
 ## License & Independence
 
 MIT licensed (see [`LICENSE`](LICENSE)). Zero telemetry, zero network calls.
 
-TraceKeel is independent software developed by Red Peak Software LLC and is not affiliated with or endorsed by Anthropic, OpenAI, Cursor, Google, or GitHub.
+**Independent Publisher & Non-Affiliation:** TraceKeel is independent software published by Red Peak Software LLC (Wyoming, USA) and is not affiliated with, endorsed by, or sponsored by Anthropic PBC, OpenAI, Cursor, Google, GitHub, Inc., or Apify Technologies s.r.o.
+
+**AS-IS Notice:** Transcript analyses, cost estimates, and redactions are deterministic local outputs provided **AS IS** without warranty of any kind. Support: `support@redpeaksoftware.com`.
 
 The stored Codex transcript uses named placeholders for four synthetic credential probes. The demo generates the full set in memory. Tests expand the placeholders in a temporary file and verify byte-for-byte agreement with the demo before comparing Python and browser reports.
