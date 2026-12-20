@@ -1,5 +1,7 @@
 # TraceKeel: a flight recorder for AI coding agents
 
+[![TraceKeel MCP Server](https://glama.ai/mcp/servers/redpeak-software/tracekeel-action/badges/score.svg)](https://glama.ai/mcp/servers/redpeak-software/tracekeel-action)
+
 > Drop in a coding-agent session log and see in seconds what the agent **read, ran, leaked, looped on, and cost**.
 > Works across Claude Code, Codex, OpenCode, and Antigravity. **Nothing is uploaded.**
 
@@ -30,6 +32,8 @@ Requires Python 3.10+. Stdlib only. `pip install .` adds a `tracekeel` command.
 ## MCP Server (`stdio`)
 
 TraceKeel includes a zero-dependency local **Model Context Protocol (MCP)** server in [`tracekeel/mcp_server.py`](tracekeel/mcp_server.py) using standard **`stdio`** JSON-RPC transport (no network access, no external packages, read-only transcript inspection).
+
+Browse the exposed tools and check the quality score on the [Glama MCP server listing](https://glama.ai/mcp/servers/redpeak-software/tracekeel-action), or test it online using [Glama MCP Inspector](https://glama.ai/mcp/inspector).
 
 ### Start the MCP Server
 
