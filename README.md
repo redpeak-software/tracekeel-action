@@ -17,7 +17,7 @@ clean_pr_session.jsonl       LOW       $0.1849  Clean run: 11 tool calls, 3 file
 ## Quick start (3 seconds, zero dependencies)
 
 ```bash
-cd moonshot-tracekeel
+cd tracekeel-action
 python3 -m tracekeel.cli demo -o demo-report.html               # open it in any browser
 python3 -m tracekeel.cli discover                                # find your own local transcripts
 python3 -m tracekeel.cli replay ~/.claude/projects/<p>/<s>.jsonl -o report.html
@@ -26,6 +26,46 @@ python3 -m tracekeel.cli inspect <log.jsonl> --fail-on critical  # CI gate, exit
 ```
 
 Requires Python 3.10+. Stdlib only. `pip install .` adds a `tracekeel` command.
+
+## MCP Server (`stdio`)
+
+TraceKeel includes a zero-dependency local **Model Context Protocol (MCP)** server in [`tracekeel/mcp_server.py`](tracekeel/mcp_server.py) using standard **`stdio`** JSON-RPC transport (no network access, no external packages, read-only transcript inspection).
+
+### Start the MCP Server
+
+```bash
+python3 -m tracekeel.cli mcp
+# or after `pip install .`:
+tracekeel mcp
+```
+
+### Exposed MCP Tools
+
+| Tool | Description | Arguments |
+|---|---|---|
+| `session_report` | Return a redacted forensic JSON report (secret touches, taint paths, loop waste, destructive commands, and cost breakdown) for a local coding-agent transcript. | `path` (`string`, required) |
+| `session_replay` | Generate a self-contained offline interactive HTML flight recorder for a transcript and return the output path. | `path` (`string`, required), `out` (`string`, optional) |
+| `discover_sessions` | Discover recent local coding-agent transcripts (Claude Code, Codex, OpenCode, Antigravity) read-only. | `limit` (`integer`, optional, default `20`) |
+
+### Client Configuration (Claude Desktop / Cursor / Windsurf)
+
+```json
+{
+  "mcpServers": {
+    "tracekeel": {
+      "command": "python3",
+      "args": ["-m", "tracekeel.cli", "mcp"]
+    }
+  }
+}
+```
+
+### Docker (`stdio` MCP)
+
+```bash
+docker build -t tracekeel-mcp .
+docker run -i --rm --network none tracekeel-mcp
+```
 
 ## What you get
 
