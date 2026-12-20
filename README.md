@@ -1,5 +1,7 @@
 # TraceKeel: a flight recorder for AI coding agents
 
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-TraceKeel%20Session%20Gate-red?logo=github)](https://github.com/marketplace/actions/tracekeel-session-gate)
+[![PyPI](https://img.shields.io/pypi/v/tracekeel?logo=pypi)](https://pypi.org/project/tracekeel/)
 [![TraceKeel MCP Server](https://glama.ai/mcp/servers/redpeak-software/tracekeel-action/badges/score.svg)](https://glama.ai/mcp/servers/redpeak-software/tracekeel-action)
 
 > Drop in a coding-agent session log and see in seconds what the agent **read, ran, leaked, looped on, and cost**.
@@ -18,6 +20,19 @@ clean_pr_session.jsonl       LOW       $0.1849  Clean run: 11 tool calls, 3 file
 
 ## Quick start (3 seconds, zero dependencies)
 
+Install the CLI and local stdio MCP server from PyPI, or run directly with `uvx`:
+
+```bash
+pip install tracekeel
+tracekeel demo -o demo-report.html
+
+# or without installing globally:
+uvx tracekeel --help
+uvx --from tracekeel tracekeel-mcp
+```
+
+Or run directly from a local checkout:
+
 ```bash
 cd tracekeel-action
 python3 -m tracekeel.cli demo -o demo-report.html               # open it in any browser
@@ -27,7 +42,7 @@ python3 -m tracekeel.cli inspect <log.jsonl> --json              # sanitized mac
 python3 -m tracekeel.cli inspect <log.jsonl> --fail-on critical  # CI gate, exit 3 when tripped
 ```
 
-Requires Python 3.10+. Stdlib only. `pip install .` adds a `tracekeel` command.
+Requires Python 3.10+. Stdlib only. `pip install .` also installs the `tracekeel` command from source.
 
 ## MCP Server (`stdio`)
 
@@ -115,7 +130,7 @@ Exit codes: `0` ok · `1` input error · `2` usage error · `3` `--fail-on` gate
 
 ## GitHub Action
 
-[`action.yml`](action.yml) + [`tracekeel/ci_gate.py`](tracekeel/ci_gate.py) is a composite GitHub Action using stdlib Python only, with zero outbound calls. It audits committed or attached coding-agent transcripts and fails (exit `3`) on a `CRITICAL` secret exposure, loop waste above `max-loop-waste-pct`, or cost above `max-session-usd` / `max-total-usd`. It writes a redacted Markdown summary (file + job summary + `verdict`/`breaches` outputs + error annotations). PR comments are opt-in (`post-comment: true`).
+Available on [GitHub Marketplace](https://github.com/marketplace/actions/tracekeel-session-gate). [`action.yml`](action.yml) + [`tracekeel/ci_gate.py`](tracekeel/ci_gate.py) is a composite GitHub Action using stdlib Python only, with zero outbound calls. It audits committed or attached coding-agent transcripts and fails (exit `3`) on a `CRITICAL` secret exposure, loop waste above `max-loop-waste-pct`, or cost above `max-session-usd` / `max-total-usd`. It writes a redacted Markdown summary (file + job summary + `verdict`/`breaches` outputs + error annotations). PR comments are opt-in (`post-comment: true`).
 
 ```yaml
 # .github/workflows/agent-session-audit.yml
