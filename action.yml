@@ -1,5 +1,5 @@
 name: "TraceKeel Session Gate"
-description: "Audit AI coding-agent transcripts in CI: flag secret exposure, token-burn loop waste, and budget overruns. Runs locally on the runner."
+description: "Offline CI gate for AI coding-agent transcripts: flag secret exposure, retry-loop waste, and session budget overruns."
 author: "TraceKeel"
 branding:
   icon: "shield"

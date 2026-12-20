@@ -91,6 +91,22 @@ jobs:
 
 Run the gate locally: `python3 -m tracekeel.ci_gate fixtures --max-loop-waste-pct 50` (exit `3`, summary in `tracekeel-summary.md`).
 
+## Hosted API / Paid MCP Tool (Pay-Per-Audit)
+
+Need on-demand MCP and `SKILL.md` security audits over HTTP or from an MCP client?
+
+- **[MCP Security Auditor on Apify Store](https://apify.com/redpeaksoftware/redpeak-mcp-security-auditor)** — `$0.10/audit` pay-per-audit hosted REST API and MCP tool.
+
+## Related Tools & Skills
+
+- **Red Peak Open-Source Actions Suite:**
+  - [canarycell-action](https://github.com/redpeak-software/canarycell-action) — Pre-install security gate for `SKILL.md` files and MCP servers
+  - [weightlock-action](https://github.com/redpeak-software/weightlock-action) — Offline SHA-256 model integrity lockfile and airgap audit
+  - [QueryTroll SQL Cost Gate](https://github.com/marketplace/actions/querytroll-sql-cost-gate) ([source](https://github.com/redpeak-software/querytroll-action)) — Live GitHub Marketplace Action for Snowflake & BigQuery SQL/dbt cost checks
+- **MCP Security Benchmarks:** [redpeak-software/mcp-security-benchmarks](https://github.com/redpeak-software/mcp-security-benchmarks)
+- **Agent Skills CLI:** `npx skills add redpeak-software/skills`
+- **Publisher:** [Red Peak Software](https://redpeaksoftware.com/)
+
 ## License & Independence
 
 MIT licensed (see [`LICENSE`](LICENSE)). Zero telemetry, zero network calls.
