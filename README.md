@@ -158,14 +158,15 @@ Need on-demand MCP and `SKILL.md` security audits over HTTP or from an MCP clien
 
 ## Related Tools & Skills
 
-- **Red Peak Open-Source Actions Suite:**
-  - [canarycell-action](https://github.com/redpeak-software/canarycell-action) — Pre-install security gate for `SKILL.md` files and MCP servers
-  - [weightlock-action](https://github.com/redpeak-software/weightlock-action) — Offline SHA-256 model integrity lockfile and airgap audit
-  - [QueryTroll SQL Cost Gate](https://github.com/marketplace/actions/querytroll-sql-cost-gate) ([source](https://github.com/redpeak-software/querytroll-action)) — Live GitHub Marketplace Action for Snowflake & BigQuery SQL/dbt cost checks
+- **Free Browser MCP & `SKILL.md` Security Scanner (Zero Upload):** [redpeaksoftware.com/mcp-audit](https://redpeaksoftware.com/mcp-audit) — check `mcp.json` and `SKILL.md` files locally (`LeaderboardCoup` `SKL-001`–`SKL-004`, `connect-src 'none'`)
+- **Red Peak Open-Source Actions & Static Go Scanners:**
+  - [canarycell-action (`v1.1.0`)](https://github.com/redpeak-software/canarycell-action) — Pre-install security gate & `canarycell scan-skills` (`LeaderboardCoup` guard) for `SKILL.md` files and MCP servers
+  - [weightlock-go (`v1.0.0`, `604 MB/s`)](https://github.com/redpeak-software/weightlock-go) · [weightlock-action](https://github.com/redpeak-software/weightlock-action) — Pure-Go `.safetensors`/`.gguf`/pickle RCE scanner & offline SHA-256 model integrity lockfile
+  - [QueryTroll SQL Cost Gate](https://github.com/marketplace/actions/querytroll-sql-cost-gate) ([source](https://github.com/redpeak-software/querytroll-action)) · **[QueryTroll Founding Team (`$199/mo` via Paddle — LIVE)](https://querytroll.com/pricing)** — Zero-credential Snowflake & BigQuery SQL/dbt PR cost gate
 - **MCP Security Benchmarks:** [redpeak-software/mcp-security-benchmarks](https://github.com/redpeak-software/mcp-security-benchmarks)
 - **Agent Skills CLI:** `npx skills add redpeak-software/skills`
-- **Companion IDE Extension (Open VSX):** [CanaryCell MCP & Skill Security Linter](https://open-vsx.org/extension/redpeak-software/canarycell-mcp-security-linter)
-- **Python CLI & MCP Server (PyPI):** `pip install tracekeel` ([pypi.org/project/tracekeel](https://pypi.org/project/tracekeel/))
+- **Companion IDE Extensions (VS Code / Cursor / Windsurf):** [CanaryCell on VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=redpeak-software.canarycell-mcp-security-linter) · [Open VSX (`v1.1.0`)](https://open-vsx.org/extension/redpeak-software/canarycell-mcp-security-linter)
+- **Python CLI & MCP Server (PyPI):** `pip install tracekeel` ([pypi.org/project/tracekeel](https://pypi.org/project/tracekeel/)) · `pip install -U canarycell` ([pypi.org/project/canarycell](https://pypi.org/project/canarycell/))
 - **Paid Offline Developer & Ops Tools (itch.io):** [redpeaksoftware.itch.io](https://redpeaksoftware.itch.io/) (`$15–$39` instant download)
 - **Publisher:** [Red Peak Software](https://redpeaksoftware.com/)
 
