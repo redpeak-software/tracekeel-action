@@ -1,0 +1,70 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.redpeak-software/tracekeel-action",
+  "title": "TraceKeel",
+  "description": "Offline flight recorder for AI coding-agent transcripts: cost, retry loops, and secret alerts.",
+  "version": "1.0.1",
+  "websiteUrl": "https://github.com/redpeak-software/tracekeel-action",
+  "repository": {
+    "url": "https://github.com/redpeak-software/tracekeel-action",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "tracekeel",
+      "version": "1.0.1",
+      "runtimeHint": "uvx",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--from",
+          "value": "tracekeel==1.0.1"
+        },
+        {
+          "type": "positional",
+          "value": "tracekeel-mcp"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "license": "MIT",
+      "protocolVersions": [
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26",
+        "2024-11-05"
+      ],
+      "requiresNetwork": false,
+      "independenceNotice": "TraceKeel is independent software developed by Red Peak Software LLC and is not affiliated with or endorsed by Anthropic, OpenAI, Cursor, Google, or GitHub.",
+      "localCheckoutCommand": {
+        "command": "python3",
+        "args": [
+          "-m",
+          "tracekeel.mcp_server"
+        ]
+      },
+      "packagingPrerequisite": "Published tracekeel==1.0.1 to PyPI with console script tracekeel-mcp = tracekeel.mcp_server:main and README marker 'mcp-name: io.github.redpeak-software/tracekeel-action'.",
+      "tools": [
+        {
+          "name": "session_report",
+          "description": "Forensic report for a local coding-agent transcript (Claude Code, Codex, OpenCode, Antigravity): cost, wasted loop cost, secret/sensitive-path touches (redacted), blast radius."
+        },
+        {
+          "name": "session_replay",
+          "description": "Write a self-contained interactive HTML flight recorder for a transcript and return its path."
+        },
+        {
+          "name": "discover_sessions",
+          "description": "List recent local agent transcripts in the standard vendor locations (read-only)."
+        }
+      ]
+    }
+  }
+}
